@@ -7,6 +7,7 @@ Format de version : MAJEURE.MINEURE.COMPILATION
 | 0.11.1 | 2026-12-30 | Gestion des rôles : le passage d'un compte en "attente" envoie désormais abonnement = 'gratuit' (la valeur 'non' était refusée par la base). |
 | 0.11.2 | 2026-12-30 | Sécurité : suppression du bouton et de la fonction « Publier rubriques + événements » (elle effaçait tous les événements et familles de la base). |
 | 0.12.0 | 2026-12-30 | Événements personnels : famille « Mes Événements » (abonnés), création enregistrée en base, sous-rubriques sur plusieurs niveaux (bouton ⊕), nouveau type « En cours » (période sans date de fin). |
+| 0.12.1 | 2026-12-30 | « Mes Événements » : le superuser ne voit plus que ses propres éléments (comme un abonné). |
 
 # Journal des compilations — Admin utilisateurs (admin.html)
 
