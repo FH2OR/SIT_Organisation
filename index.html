@@ -2117,7 +2117,7 @@
             </div>
           </div>
           <div id="splash-quit-sep"></div>
-          <button id="splash-quit-btn" onclick="window.close()" title="Quitter">Quitter</button>
+          <button id="splash-quit-btn" onclick="quitApp()" title="Quitter">Quitter</button>
         </div>
 
         <!-- Message maintenance (affiché si maintenance=0 et non superuser) -->
@@ -2188,7 +2188,7 @@
         onclick="toggleAbout(event)"
         onmouseenter="showAppliTooltip(event)"
         onmouseleave="hideAppliTooltip()">
-        <span style="font-size:13px">⚙</span> <span id="btn-version-label">v0.12.1 — Beta</span>
+        <span style="font-size:13px">⚙</span> <span id="btn-version-label">v0.12.2 — Beta</span>
       </span>
       <span class="data-badge" id="data-version-badge"
         onclick="toggleDataPopup(event)"
@@ -2213,7 +2213,7 @@
     <button id="btn-fs" onclick="toggleFullscreen()" title="Plein écran">
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg>
     </button>
-    <button id="btn-quit" onclick="window.close()" title="Quitter l'application"
+    <button id="btn-quit" onclick="quitApp()" title="Quitter l'application"
       style="background:rgba(231,76,60,0.10);border:1px solid rgba(231,76,60,0.35);color:#e74c3c;
              border-radius:4px;font-size:12px;padding:4px 10px;cursor:pointer;
              font-family:'Source Sans 3',sans-serif;">
@@ -2937,7 +2937,7 @@ function xToDay(x) { return state.centerDay + (x - W/2) / state.scale; }
 // ═══════════════════════════════════════════════════════════════
 //  RENDER
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = '0.12.1';
+const APP_VERSION = '0.12.2';
 document.addEventListener('DOMContentLoaded', () => {
   const btn   = document.getElementById('btn-version-label');
   const about = document.getElementById('about-version');
@@ -5006,6 +5006,12 @@ function submitCreateEvent() {
 // ═══════════════════════════════════════════════════════════════
 //  MES ÉVÉNEMENTS (v0.12.0) — événements personnels des abonnés
 // ═══════════════════════════════════════════════════════════════
+// Quitter : le navigateur refuse souvent window.close() ; repli sur une page vide
+function quitApp() {
+  window.close();
+  setTimeout(() => { if (!window.closed) location.replace('about:blank'); }, 250);
+}
+
 const PERSO_FAMILLE = 'famille_mes_evenements';
 const PERSO_RACINE  = 'MES_EVT';
 let persoCtx = null;   // { parent, after }
