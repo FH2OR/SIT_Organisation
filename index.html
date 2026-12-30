@@ -2188,7 +2188,7 @@
         onclick="toggleAbout(event)"
         onmouseenter="showAppliTooltip(event)"
         onmouseleave="hideAppliTooltip()">
-        <span style="font-size:13px">⚙</span> <span id="btn-version-label">v0.11.0 — Beta</span>
+        <span style="font-size:13px">⚙</span> <span id="btn-version-label">v0.11.1 — Beta</span>
       </span>
       <span class="data-badge" id="data-version-badge"
         onclick="toggleDataPopup(event)"
@@ -2948,7 +2948,7 @@ function xToDay(x) { return state.centerDay + (x - W/2) / state.scale; }
 // ═══════════════════════════════════════════════════════════════
 //  RENDER
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = '0.11.0';
+const APP_VERSION = '0.11.1';
 document.addEventListener('DOMContentLoaded', () => {
   const btn   = document.getElementById('btn-version-label');
   const about = document.getElementById('about-version');
@@ -9033,7 +9033,7 @@ async function setUserRole(userId, newRole) {
   let statut, abonnement;
   if (newRole === 'superuser')   { statut = 'superuser';  abonnement = 'abonne'; }
   else if (newRole === 'abonne') { statut = 'actif';      abonnement = 'abonne'; }
-  else                           { statut = 'en_attente'; abonnement = 'non'; }
+  else                           { statut = 'en_attente'; abonnement = 'gratuit'; }
   try {
     await sbFetch(sbUrl('profils', `?id=eq.${userId}`), {
       method: 'PATCH', body: JSON.stringify({ statut, abonnement })
