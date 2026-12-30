@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>S.I.T. Admin utilisateurs</title>
+<style>
+:root {
+  --bg: #0f1419;
+  --panel: #171e26;
+  --panel2: #1e2731;
+  --border: #2c3846;
+  --text: #e6edf3;
+  --dim: #8b9bab;
+  --accent: #e9c46a;
+  --accent2: #8ecae6;
+  --ok: #52b788;
+  --warn: #f4a261;
+  --err: #e76f51;
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+
+/* ── Connexion ─────────────────────────────── */
+#login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login-card { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 28px 24px; }
+.login-card h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: .02em; }
+.login-card p { margin: 0 0 20px; color: var(--dim); font-size: 13px; }
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; margin-bottom: 4px; color: var(--dim); font-size: 12px; }
+.field input { width: 100%; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); }
+.field input:focus, select:focus, .search:focus { outline: 2px solid var(--accent2); outline-offset: 1px; }
+.btn { padding: 8px 14px; background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--radius); cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent2); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #1b1b1b; font-weight: 600; width: 100%; }
+.btn.small { padding: 4px 9px; font-size: 12px; }
+.btn.ok { border-color: var(--ok); color: var(--ok); }
+.msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
+.msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+
+/* ── Application ───────────────────────────── */
+#app { max-width: 1280px; margin: 0 auto; padding: 16px; }
+header.top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; }
+header.top h1 { margin: 0; font-size: 17px; }
+header.top h1 small { color: var(--dim); font-weight: 400; margin-left: 8px; }
+.who { color: var(--dim); font-size: 12px; display: flex; gap: 10px; align-items: center; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.search { flex: 1 1 220px; min-width: 160px; padding: 8px 10px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: var(--radius); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
+  cursor: pointer; font-size: 12px; color: var(--dim); }
+.chip.on { background: var(--accent2); border-color: var(--accent2); color: #0d1b24; font-weight: 600; }
+.chip b { font-weight: 600; margin-left: 4px; }
+
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; min-width: 880px; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { color: var(--dim); font-weight: 500; font-size: 12px; background: var(--panel2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.dirty td { background: rgba(233,196,106,.07); }
+tr.me td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.mail { font-weight: 500; word-break: break-all; }
+.sub { color: var(--dim); font-size: 12px; }
+select { padding: 5px 7px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+select.statut-en_attente { border-color: var(--warn); }
+select.statut-suspendu { border-color: var(--err); }
+select.statut-superuser { border-color: var(--accent); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.status { margin: 12px 2px; min-height: 20px; font-size: 13px; }
+.status.err { color: var(--err); } .status.ok { color: var(--ok); }
+.empty { padding: 28px; text-align: center; color: var(--dim); }
+footer { margin-top: 18px; color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ═════ Connexion ═════ -->
+<div id="login">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h1>S.I.T. · Admin utilisateurs</h1>
+    <p>Connectez-vous avec votre compte superuser.</p>
+    <label class="field"><span>E-mail</span>
+      <input type="email" id="email" autocomplete="username" required></label>
+    <label class="field"><span>Mot de passe</span>
+      <input type="password" id="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit" id="loginBtn">Se connecter</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+</div>
+
+<!-- ═════ Application ═════ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <h1>S.I.T. · Admin utilisateurs <small id="ver"></small></h1>
+    <div class="who"><span id="whoami"></span><button class="btn small" id="logoutBtn">Se déconnecter</button></div>
+  </header>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="Rechercher (e-mail, pseudo, nom)…">
+    <div class="chips" id="chips"></div>
+    <button class="btn small" id="refreshBtn">↻ Actualiser</button>
+  </div>
+
+  <div class="status" id="status" role="status"></div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th>Compte</th><th>Nom</th><th>Statut</th><th>Abonnement</th>
+        <th>Inscrit le</th><th>Dernière connexion</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty hidden" id="empty">Aucun compte à afficher.</div>
+  </div>
+
+  <footer>
+    Changer un statut ou un abonnement prend effet à la prochaine requête de l'utilisateur.
+    La suppression d'un compte et le changement direct d'un mot de passe se font dans
+    Supabase → Authentication → Users.
+  </footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  S.I.T. — Admin utilisateurs   v0.1.0
+// ═══════════════════════════════════════════════════════════════
+const APP_VERSION = '0.1.0';
+const SB_URL = 'https://nigumnkmjlazbmobexqx.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5pZ3VtbmttamxhemJtb2JleHF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzYzMzIsImV4cCI6MjA4OTE1MjMzMn0.mWUzum3okkWuHnV8Rp2plLu7Z_-aWjzB-G-8IUAA_N8';
+
+const STATUTS = ['en_attente', 'actif', 'suspendu', 'superuser'];
+const STATUT_LBL = { en_attente: '⏳ En attente', actif: '● Actif', suspendu: '⛔ Suspendu', superuser: '🔧 Superuser' };
+const ABONNEMENTS = ['gratuit', 'abonne'];
+const ABO_LBL = { gratuit: '🔓 Gratuit', abonne: '⭐ Abonné' };
+
+let session = null;     // { access_token, refresh_token, expires_at, user }
+let users = [];         // liste telle que reçue du serveur
+let edits = {};         // id -> { statut, abonnement } (modifications non enregistrées)
+let filtre = 'tous';
+
+const $ = id => document.getElementById(id);
+
+// ── Session (sessionStorage, optionnel) ───────────────────────
+function saveSession() {
+  try { sessionStorage.setItem('sit_admin_session', JSON.stringify(session)); } catch (e) {}
+}
+function loadSession() {
+  try { return JSON.parse(sessionStorage.getItem('sit_admin_session') || 'null'); } catch (e) { return null; }
+}
+function clearSession() {
+  session = null;
+  try { sessionStorage.removeItem('sit_admin_session'); } catch (e) {}
+}
+function setSession(d) {
+  session = {
+    access_token: d.access_token,
+    refresh_token: d.refresh_token,
+    expires_at: d.expires_at ? d.expires_at * 1000 : Date.now() + (d.expires_in || 3600) * 1000,
+    user: d.user || (session && session.user) || null
+  };
+  saveSession();
+}
+
+// ── Authentification ──────────────────────────────────────────
+async function authCall(path, body) {
+  const r = await fetch(SB_URL + '/auth/v1/' + path, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.msg || d.error_description || d.message || ('Erreur ' + r.status));
+  return d;
+}
+async function refreshToken() {
+  if (!session || !session.refresh_token) throw new Error('Session expirée');
+  const d = await authCall('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
+  setSession(d);
+}
+async function ensureFresh() {
+  if (session && session.expires_at - Date.now() < 60000) await refreshToken();
+}
+
+// ── Appel API avec jeton utilisateur ──────────────────────────
+async function api(path, opts = {}, retry = true) {
+  await ensureFresh();
+  const r = await fetch(SB_URL + path, {
+    ...opts,
+    headers: {
+      apikey: SB_KEY,
+      Authorization: 'Bearer ' + session.access_token,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    }
+  });
+  if (r.status === 401 && retry) { await refreshToken(); return api(path, opts, false); }
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!r.ok) {
+    const m = (data && (data.message || data.hint || data.error_description)) || ('Erreur ' + r.status);
+    throw new Error(m);
+  }
+  return data;
+}
+
+// ── Connexion / déconnexion ───────────────────────────────────
+$('loginForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const msg = $('loginMsg'), btn = $('loginBtn');
+  msg.className = 'msg'; msg.textContent = '';
+  btn.disabled = true; btn.textContent = 'Connexion…';
+  try {
+    const d = await authCall('token?grant_type=password',
+      { email: $('email').value.trim(), password: $('password').value });
+    setSession(d);
+    $('password').value = '';
+    await openApp();
+  } catch (e) {
+    clearSession();
+    msg.className = 'msg err';
+    msg.textContent = /invalid login/i.test(e.message) ? 'E-mail ou mot de passe incorrect.' : e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Se connecter';
+  }
+});
+
+$('logoutBtn').addEventListener('click', () => {
+  clearSession(); users = []; edits = {};
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+});
+
+async function openApp() {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('ver').textContent = 'v' + APP_VERSION;
+  $('whoami').textContent = session.user ? session.user.email : '';
+  const ok = await load();
+  if (!ok) { /* message d'erreur affiché ; l'utilisateur peut se déconnecter */ }
+}
+
+// ── Chargement de la liste ────────────────────────────────────
+function setStatus(txt, cls) { const s = $('status'); s.textContent = txt || ''; s.className = 'status ' + (cls || ''); }
+
+async function load() {
+  setStatus('Chargement…');
+  try {
+    users = await api('/rest/v1/rpc/admin_liste_utilisateurs', { method: 'POST', body: '{}' });
+    edits = {};
+    setStatus('');
+    render();
+    return true;
+  } catch (e) {
+    users = []; render();
+    if (/réservé|reserve|permission|not exist|42883|PGRST202/i.test(e.message)) {
+      setStatus('Accès refusé ou fonction introuvable : ' + e.message +
+        ' — vérifiez que vous êtes superuser et que le script SQL de la page a été lancé.', 'err');
+    } else {
+      setStatus('Erreur de chargement : ' + e.message, 'err');
+    }
+    return false;
+  }
+}
+
+// ── Affichage ─────────────────────────────────────────────────
+function fmtDate(iso, withTime) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return '—';
+  return withTime
+    ? d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function cur(u) { return Object.assign({ statut: u.statut, abonnement: u.abonnement }, edits[u.id] || {}); }
+function isDirty(u) {
+  const c = cur(u); return c.statut !== u.statut || c.abonnement !== u.abonnement;
+}
+function mk(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => {
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  });
+  kids.flat().forEach(k => { if (k != null) el.append(k); });
+  return el;
+}
+function select(values, labels, value, onchange, cls) {
+  const s = mk('select', { class: cls || '' });
+  // une valeur inconnue (ancienne donnée) reste affichable
+  const all = values.includes(value) ? values : [value, ...values];
+  all.forEach(v => { const o = mk('option', { value: v, text: labels[v] || v }); if (v === value) o.selected = true; s.append(o); });
+  s.addEventListener('change', () => onchange(s.value));
+  return s;
+}
+
+function renderChips() {
+  const count = k => k === 'tous' ? users.length : users.filter(u => u.statut === k).length;
+  const box = $('chips'); box.textContent = '';
+  [['tous', 'Tous'], ...STATUTS.map(s => [s, STATUT_LBL[s].replace(/^\S+\s/, '')])].forEach(([k, l]) => {
+    const c = mk('button', { class: 'chip' + (filtre === k ? ' on' : ''), type: 'button' },
+      l, mk('b', { text: String(count(k)) }));
+    c.addEventListener('click', () => { filtre = k; render(); });
+    box.append(c);
+  });
+}
+
+function render() {
+  renderChips();
+  const q = $('search').value.trim().toLowerCase();
+  const list = users.filter(u => {
+    if (filtre !== 'tous' && u.statut !== filtre) return false;
+    if (!q) return true;
+    return [u.email, u.username, u.prenom, u.nom].some(v => (v || '').toLowerCase().includes(q));
+  });
+  const body = $('rows'); body.textContent = '';
+  $('empty').classList.toggle('hidden', list.length > 0);
+  const myId = session && session.user ? session.user.id : null;
+
+  list.forEach(u => {
+    const c = cur(u);
+    const tr = mk('tr', { class: (isDirty(u) ? 'dirty ' : '') + (u.id === myId ? 'me' : '') });
+
+    tr.append(mk('td', {},
+      mk('div', { class: 'mail', text: u.email || '—' }),
+      mk('div', { class: 'sub', text: (u.username || '—') + (u.id === myId ? '  (vous)' : '') })));
+
+    tr.append(mk('td', { text: [u.prenom, u.nom].filter(Boolean).join(' ') || '—' }));
+
+    tr.append(mk('td', {}, select(STATUTS, STATUT_LBL, c.statut, v => setEdit(u, { statut: v }), 'statut-' + c.statut)));
+    tr.append(mk('td', {}, select(ABONNEMENTS, ABO_LBL, c.abonnement, v => setEdit(u, { abonnement: v }))));
+    tr.append(mk('td', { text: fmtDate(u.created_at) }));
+    tr.append(mk('td', { text: fmtDate(u.last_sign_in_at, true) }));
+
+    const act = mk('div', { class: 'actions' });
+    if (u.statut === 'en_attente' && !edits[u.id]) {
+      act.append(mk('button', { class: 'btn small ok', type: 'button', title: 'Passer le compte en actif',
+        onclick: () => { edits[u.id] = { statut: 'actif', abonnement: c.abonnement }; save(u); } }, '✓ Valider'));
+    }
+    const sv = mk('button', { class: 'btn small', type: 'button', onclick: () => save(u) }, 'Enregistrer');
+    sv.disabled = !isDirty(u);
+    act.append(sv);
+    if (isDirty(u)) act.append(mk('button', { class: 'btn small', type: 'button',
+      onclick: () => { delete edits[u.id]; render(); } }, 'Annuler'));
+    act.append(mk('button', { class: 'btn small', type: 'button', title: 'Envoyer un e-mail de réinitialisation',
+      onclick: () => sendReset(u) }, '✉ Mot de passe'));
+    tr.append(mk('td', {}, act));
+
+    body.append(tr);
+  });
+}
+
+function setEdit(u, patch) {
+  edits[u.id] = Object.assign(cur(u), patch);
+  if (!isDirty(u)) delete edits[u.id];
+  render();
+}
+
+// ── Enregistrer les droits ────────────────────────────────────
+async function save(u) {
+  const c = cur(u);
+  if (c.statut === u.statut && c.abonnement === u.abonnement) return;
+  const myId = session && session.user ? session.user.id : null;
+  if (u.id === myId && c.statut !== 'superuser') {
+    if (!confirm('Vous allez retirer vos propres droits de superuser. Vous ne pourrez plus utiliser cette page. Continuer ?')) return;
+  }
+  setStatus('Enregistrement…');
+  try {
+    const res = await api('/rest/v1/profils?id=eq.' + encodeURIComponent(u.id), {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ statut: c.statut, abonnement: c.abonnement })
+    });
+    if (!Array.isArray(res) || res.length !== 1) throw new Error('Aucune ligne modifiée (droits insuffisants ?).');
+    u.statut = res[0].statut; u.abonnement = res[0].abonnement;
+    delete edits[u.id];
+    setStatus('✓ Droits mis à jour pour ' + (u.email || u.username), 'ok');
+    render();
+  } catch (e) {
+    setStatus('Échec de l’enregistrement : ' + e.message, 'err');
+  }
+}
+
+// ── Lien de réinitialisation du mot de passe ──────────────────
+async function sendReset(u) {
+  if (!u.email) return;
+  if (!confirm('Envoyer un e-mail de réinitialisation du mot de passe à ' + u.email + ' ?')) return;
+  try {
+    await authCall('recover', { email: u.email });
+    setStatus('✓ E-mail envoyé à ' + u.email, 'ok');
+  } catch (e) {
+    setStatus('Échec de l’envoi : ' + e.message, 'err');
+  }
+}
+
+// ── Démarrage ─────────────────────────────────────────────────
+$('search').addEventListener('input', render);
+$('refreshBtn').addEventListener('click', () => {
+  if (Object.keys(edits).length && !confirm('Des modifications non enregistrées seront perdues. Continuer ?')) return;
+  load();
+});
+window.addEventListener('beforeunload', ev => {
+  if (Object.keys(edits).length) { ev.preventDefault(); ev.returnValue = ''; }
+});
+
+(async () => {
+  const s = loadSession();
+  if (s && s.access_token) {
+    session = s;
+    try { await ensureFresh(); await openApp(); return; } catch (e) { clearSession(); }
+  }
+})();
+</script>
+</body>
+</html>
